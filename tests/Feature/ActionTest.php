@@ -6,9 +6,10 @@
 
 use craft\web\Request;
 use putyourlightson\datastar\helpers\Action;
+use putyourlightson\datastar\variables\DatastarVariable;
 
 test('Test creating an action', function(string $method) {
-    $value = Action::getAction($method, 'test');
+    $value = (new DatastarVariable())->$method('test');
     expect($value)
         ->toStartWith("@$method(")
         ->toContain('test');
@@ -22,6 +23,7 @@ test('Test creating an action', function(string $method) {
     }
 })->with([
     'get',
+    'query',
     'post',
     'put',
     'patch',

@@ -23,6 +23,14 @@ class DatastarVariable
     }
 
     /**
+     * Returns a Datastar `@query` action.
+     */
+    public function query(string $route, array $variables = [], array|string $options = []): string
+    {
+        return Action::getAction('query', $route, $variables, $options);
+    }
+
+    /**
      * Returns a Datastar `@post` action.
      */
     public function post(string $route, array $variables = [], array|string $options = []): string
