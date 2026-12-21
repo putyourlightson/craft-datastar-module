@@ -1,0 +1,52 @@
+<?php
+/**
+ * @copyright Copyright (c) PutYourLightsOn
+ */
+
+namespace PutYourLightsOn\Datastar\Twig\TokenParsers;
+
+use PutYourLightsOn\Datastar\Twig\Nodes\ExecuteScriptNode;
+use Twig\Token;
+use Twig\TokenParser\AbstractTokenParser;
+
+class ExecuteScriptTokenParser extends AbstractTokenParser
+{
+    /**
+     * @inheritdoc
+     */
+    public function getTag(): string
+    {
+        return 'executescript';
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function parse(Token $token): ExecuteScriptNode
+    {
+        $lineno = $token->getLine();
+        $parser = $this->parser;
+        $stream = $parser->getStream();
+        $expressionParser = $parser->getExpressionParser();
+
+        $nodes = [];
+
+        if ($stream->test(Token::NAME_TYPE, 'with')) {
+            $stream->next();
+            $nodes['options'] = $expressionParser->parseExpression();
+        }
+
+        $stream->expect(Token::BLOCK_END_TYPE);
+
+        $nodes['body'] = $parser->subparse([$this, 'decideEnd'], true);
+
+        $stream->expect(Token::BLOCK_END_TYPE);
+
+        return new ExecuteScriptNode($nodes, [], $lineno);
+    }
+
+    public function decideEnd(Token $token): bool
+    {
+        return $token->test('end' . $this->getTag());
+    }
+}

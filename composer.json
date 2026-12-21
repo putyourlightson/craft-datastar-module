@@ -1,43 +1,35 @@
 {
   "name": "putyourlightson/craft-datastar-module",
   "description": "A template-driven, reactive hypermedia framework for Craft.",
-  "version": "1.0.5",
-  "type": "yii-module",
+  "version": "2.0.0-beta.1",
+  "type": "library",
   "license": "mit",
   "require": {
-    "php": "^8.2",
-    "craftcms/cms": "^5.4",
+    "php": "^8.5",
+    "craftcms/cms": "^6.0.0-beta.1",
     "starfederation/datastar-php": "^1.0.0"
   },
   "require-dev": {
     "craftcms/ecs": "dev-main",
-    "craftcms/phpstan": "dev-main",
-    "markhuot/craft-pest-core": "^2.0.4",
-    "nystudio107/craft-autocomplete": "^1.12",
-    "phpstan/phpstan": "^2.0"
+    "phpstan/phpstan": "^2.0",
+    "phpunit/phpunit": "^12.5"
   },
   "autoload": {
     "psr-4": {
-      "putyourlightson\\datastar\\": "src/"
+      "PutYourLightsOn\\Datastar\\": "src/"
     }
   },
   "scripts": {
     "check-cs": "ecs check --ansi",
     "fix-cs": "ecs check --ansi --fix",
     "phpstan": "phpstan --memory-limit=1G",
-    "test": "vendor/bin/pest"
+    "test": "phpunit -c phpunit.xml"
   },
   "config": {
     "allow-plugins": {
-      "craftcms/plugin-installer": true,
-      "pestphp/pest-plugin": true,
-      "yiisoft/yii2-composer": true
+      "craftcms/plugin-installer": true
     },
     "optimize-autoloader": true,
-    "platform": {
-      "php": "8.2"
-    },
-    "platform-check": false,
     "sort-packages": true
   },
   "support": {

@@ -1,37 +1,14 @@
 # Testing
 
-## Static Analysis
-
-To run static analysis on the plugin, install [PHPStan for Craft CMS](https://github.com/craftcms/phpstan) and run the following command from the root of your project.
+Run the integration tests from a Craft 6 project with this module, the Datastar plugin, and PHPUnit 12 installed. Use a disposable database with Craft and Datastar installed. Plugin installation publishes the assets checked by the suite.
 
 ```shell
-./vendor/bin/phpstan analyse -c vendor/putyourlightson/craft-datastar-module/phpstan.neon  --memory-limit 1G
+APP_ENV=testing php vendor/bin/phpunit -c vendor/putyourlightson/craft-datastar-module/phpunit.xml --fail-on-risky
 ```
 
-## Easy Coding Standard
-
-To run the Easy Coding Standard on the plugin, install [ECS for Craft CMS](https://github.com/craftcms/ecs) and run the following command from the root of your project.
+To run PHPUnit from the module checkout, set `DATASTAR_TEST_PROJECT` to the Craft project’s absolute path.
 
 ```shell
-./vendor/bin/ecs check -c vendor/putyourlightson/craft-datastar-module/ecs.php
-```
-
-## Pest Tests
-
-To run Pest tests, first install [Craft Pest](https://craft-pest.com/) core as a dev dependency.
-
-```shell
-composer require markhuot/craft-pest-core:^2.0.0 --dev
-```
-
-Then run the following command from the root of your project.
-
-```shell
-php vendor/bin/pest vendor/putyourlightson/craft-datastar-module --test-directory=vendor/putyourlightson/craft-datastar-module/tests
-```
-
-Or to run a specific test.
-
-```shell
-php php vendor/bin/pest vendor/putyourlightson/craft-datastar-module --test-directory=vendor/putyourlightson/craft-datastar-module/tests --filter=sse
+composer phpstan
+composer check-cs
 ```

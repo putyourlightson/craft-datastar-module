@@ -1,69 +1,38 @@
-[![Stable Version](https://img.shields.io/packagist/v/putyourlightson/craft-datastar-module?label=stable)]((https://packagist.org/packages/putyourlightson/craft-datastar-module))
-[![Total Downloads](https://img.shields.io/packagist/dt/putyourlightson/craft-datastar-module)](https://packagist.org/packages/putyourlightson/craft-datastar-module)
-
-<p align="center"><img width="150" src="https://putyourlightson.com/assets/logos/datastar.svg"></p>
-
 # Datastar Module for Craft CMS
 
-This module provides the core functionality for the [Datastar plugin](https://github.com/putyourlightson/craft-datastar). If you are developing a Craft plugin/module and would like to use Datastar in the control panel, you can require this package to give you its functionality, without requiring that the Datastar plugin is installed.
-
-First require the package in your plugin/module’s `composer.json` file.
-
-```json
-{
-  "require": {
-    "putyourlightson/craft-datastar-module": "^1.0.0"
-  }
-}
-```
-
-Then bootstrap the module from within your plugin/module’s `init` method.
-
-```php
-use craft\base\Plugin;
-use putyourlightson\datastar\Datastar;
-
-class MyPlugin extends Plugin
-{
-    public function init()
-    {
-        parent::init();
-
-        Datastar::bootstrap();
-    }
-}
-```
-
-Then use the Datastar function and tags as normal in your control panel templates.
-
-```twig
-<button data-on:click="{{ datastar.get('_datastar/search') }}">Search</button>
-```
-
-Datastar plugin issues should be reported to https://github.com/putyourlightson/craft-datastar/issues
-
-The Datastar plugin changelog is at https://github.com/putyourlightson/craft-datastar/blob/develop/CHANGELOG.md
-
-## Documentation
-
-Learn more and read the documentation at [putyourlightson.com/plugins/datastar »](https://putyourlightson.com/plugins/datastar)
-
-## License
-
-This module is licensed for free under the MIT License.
-
-## Requirements
-
-This module requires [Craft CMS](https://craftcms.com/) 5.4.0 or later.
+This package provides the core functionality for the [Datastar plugin](https://github.com/putyourlightson/craft-datastar). You can also use it in the control panel independently of the plugin.
 
 ## Installation
 
-Install this package via composer.
+Requires Craft CMS 6 and PHP 8.5 or later.
 
 ```shell
-composer require putyourlightson/craft-datastar-module:^1.0.0
+composer require putyourlightson/craft-datastar-module:^2.0.0
 ```
 
----
+Add the Datastar provider to your application’s `bootstrap/providers.php`.
 
-Created by [PutYourLightsOn](https://putyourlightson.com/).
+```php
+return [
+    // …
+    PutYourLightsOn\Datastar\DatastarServiceProvider::class,
+];
+```
+
+Publish the assets and the optional configuration file.
+
+```shell
+php artisan vendor:publish --tag=datastar
+```
+
+Use Datastar’s `data-star-*` attributes in control-panel templates to avoid conflicts with Craft’s own `data-*` attributes.
+
+```twig
+<button data-star-on:click="{{ datastar.get('_datastar/search') }}">Search</button>
+```
+
+Read the [Datastar documentation](https://putyourlightson.com/plugins/datastar) for details and the [upgrade guide](https://github.com/putyourlightson/craft-datastar/blob/2.x/UPGRADE.md) when upgrading from Datastar 1.
+
+Report issues in the [Datastar plugin repository](https://github.com/putyourlightson/craft-datastar/issues).
+
+Licensed under the MIT License. Created by [PutYourLightsOn](https://putyourlightson.com/).

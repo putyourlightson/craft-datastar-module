@@ -20,20 +20,8 @@ jobs:
             run: composer phpstan
           - name: 'Coding Standards'
             run: composer check-cs
-          - name: 'Pest Tests'
-            run: composer test
     name: ${{ matrix.actions.name }}
     runs-on: ubuntu-latest
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ALLOW_EMPTY_PASSWORD: false
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: test
-        ports:
-          - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
     steps:
       - uses: actions/checkout@v4
       - name: Cache Composer dependencies
@@ -45,19 +33,56 @@ jobs:
         id: setup-php
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.2
+          php-version: 8.5
           extensions: 'ctype,curl,dom,iconv,imagick,intl,json,mbstring,openssl,pcre,pdo,reflection,spl,zip'
           ini-values: post_max_size=256M, max_execution_time=180, memory_limit=512M
           tools: composer:v2
       - name: Install Composer dependencies
         run: composer install --no-interaction --no-ansi --no-progress
-      - name: Add Docker database host aliases to build environment
-        run: sudo echo "127.0.0.1 mysql" | sudo tee -a /etc/hosts
-      - name: Prepare Craft environment
-        run: |
-          cp .github/craft/.env.mysql .env
-          cp .github/craft/craft craft
-          cp .github/craft/bootstrap.php bootstrap.php
-      - name: Install Craft
-        run: php craft install/craft --username=admin --password=password --email=support@putyourlightson.com --site-name=Test --site-url=http://test.local --language=en --interactive=0
       - run: ${{ matrix.actions.run }}
+
+  integration_tests:
+    name: Craft 6 Integration Tests
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: datastar_test
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: datastar_test
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.5
+          extensions: intl,pdo_mysql
+          tools: composer:v2
+      - name: Set up Craft and install the module
+        run: |
+          composer create-project 'craftcms/craft:^6.0.0-beta.1' "$RUNNER_TEMP/craft" --no-scripts --no-interaction
+          cd "$RUNNER_TEMP/craft"
+          composer config repositories.datastar path "$GITHUB_WORKSPACE"
+          composer require putyourlightson/craft-datastar-module:2.0.0-beta.1 --no-scripts --no-interaction
+          cp .env.example .env
+          php artisan key:generate
+          php artisan craft:install --no-interaction --username=datastar-tests --password=Datastar-test-fixture --email=datastar-tests@example.test --siteName='Datastar Tests' --siteUrl=http://datastar-tests.test --language=en-US
+      - name: Run the native test suite
+        working-directory: ${{ runner.temp }}/craft
+        env:
+          APP_ENV: testing
+          DATASTAR_TEST_STANDALONE: '1'
+        run: |
+          php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class); $kernel->bootstrap(); $app->register(PutYourLightsOn\Datastar\DatastarServiceProvider::class); $kernel->call("vendor:publish", ["--tag" => "datastar"]);'
+          php vendor/bin/phpunit -c "$GITHUB_WORKSPACE/phpunit.xml" --fail-on-risky
