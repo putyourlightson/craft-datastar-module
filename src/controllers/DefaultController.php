@@ -40,7 +40,7 @@ class DefaultController extends Controller
     public function actionIndex(): ?Response
     {
         $hashedConfig = $this->request->getParam('config');
-        $config = Config::fromHashed($hashedConfig);
+        $config = is_string($hashedConfig) ? Config::fromHashed($hashedConfig) : null;
         if ($config === null) {
             throw new BadRequestHttpException('Submitted data was tampered.');
         }

@@ -12,6 +12,8 @@ use putyourlightson\datastar\Datastar;
 
 class Config extends Model
 {
+    private const KEY_INFO = 'putyourlightson/datastar';
+
     public ?int $siteId = null;
     public string $route = '';
     public array $params = [];
@@ -21,7 +23,7 @@ class Config extends Model
      */
     public static function fromHashed(string $config): ?self
     {
-        $data = Craft::$app->getSecurity()->validateData($config);
+        $data = Craft::$app->getSecurity()->validateData($config, self::getSigningKey());
         if ($data === false) {
             return null;
         }
@@ -64,7 +66,13 @@ class Config extends Model
         ]);
         $encoded = Json::encode($attributes);
 
-        return Craft::$app->getSecurity()->hashData($encoded);
+        return Craft::$app->getSecurity()->hashData($encoded, self::getSigningKey());
+    }
+
+    private static function getSigningKey(): string
+    {
+        // Keep Datastar's signing key separate from the key Craft uses for redirects.
+        return hash_hkdf('sha256', Craft::$app->getConfig()->getGeneral()->securityKey, 32, self::KEY_INFO);
     }
 
     /**
